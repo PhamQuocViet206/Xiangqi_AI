@@ -149,11 +149,13 @@ class MinimaxAI:
 
         result = game.get_result()
         if result is not None:
-            return self._terminal_score(result, depth)
+            return self._terminal_score(result, depth, self._ai_player)
 
         moves = game.get_valid_moves()
         if not moves:
-            return self._terminal_score(-game.current_player, depth)
+            return self._terminal_score(
+                -game.current_player, depth, self._ai_player
+            )
         if depth <= 0:
             return self.evaluate(game)
 
@@ -183,10 +185,10 @@ class MinimaxAI:
         return game.evaluate_position(self._ai_player)
 
     @staticmethod
-    def _terminal_score(result: int, depth: int) -> int:
-        if result == RED:
+    def _terminal_score(result: int, depth: int, ai_player: int) -> int:
+        if result == ai_player:
             return WIN_SCORE + depth
-        if result == BLACK:
+        if result == -ai_player:
             return -WIN_SCORE - depth
         return 0
 

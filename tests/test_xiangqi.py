@@ -74,6 +74,17 @@ class XiangqiRulesTests(unittest.TestCase):
         self.assertEqual(game.get_result(), 0)
         self.assertEqual(game.get_valid_moves(), [])
 
+    def test_terminal_score_is_relative_to_ai_player(self):
+        for ai_player, opponent in ((RED, BLACK), (BLACK, RED)):
+            with self.subTest(ai_player=ai_player):
+                self.assertGreater(
+                    MinimaxAI._terminal_score(ai_player, 1, ai_player), 0
+                )
+                self.assertLess(
+                    MinimaxAI._terminal_score(opponent, 1, ai_player), 0
+                )
+                self.assertEqual(MinimaxAI._terminal_score(0, 1, ai_player), 0)
+
     def test_existing_search_algorithms_return_legal_xiangqi_moves(self):
         game = XiangqiGame()
         agents = (
