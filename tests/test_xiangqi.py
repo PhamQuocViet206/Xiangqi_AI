@@ -1,10 +1,10 @@
 import unittest
 
 from xiangqi.constants import BLACK, RED
-from xiangqi.game import CANNON, HORSE, KING, SOLDIER, XiangqiGame
+from xiangqi.game import CANNON, HORSE, KING, ROOK, SOLDIER, XiangqiGame
 from xiangqi.mcts import MCTSAgent
 from xiangqi.minimax import MinimaxAI
-from xiangqi.rollout import heuristic_rollout
+from xiangqi.rollout import _score_with_reply_lookahead, heuristic_rollout
 
 
 class XiangqiRulesTests(unittest.TestCase):
@@ -73,6 +73,22 @@ class XiangqiRulesTests(unittest.TestCase):
         self.assertTrue(game.is_terminal())
         self.assertEqual(game.get_result(), 0)
         self.assertEqual(game.get_valid_moves(), [])
+
+    def test_heuristic_rollout_accounts_for_an_immediate_capture_reply(self):
+        game = self.empty_position()
+        game.board[6][2] = ROOK
+        game.board[4][0] = -ROOK
+        original_board = [row[:] for row in game.board]
+        exposed_move = (6, 2, 4, 2)
+        safe_move = (6, 2, 5, 2)
+
+        self.assertIn(exposed_move, game.get_valid_moves())
+        self.assertIn(safe_move, game.get_valid_moves())
+        self.assertLess(
+            _score_with_reply_lookahead(game, exposed_move, RED),
+            _score_with_reply_lookahead(game, safe_move, RED),
+        )
+        self.assertEqual(game.board, original_board)
 
     def test_terminal_score_is_relative_to_ai_player(self):
         for ai_player, opponent in ((RED, BLACK), (BLACK, RED)):
